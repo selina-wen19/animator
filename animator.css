@@ -1,0 +1,1057 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+.icon-btn:active {
+  background: #4a3f28;
+  border-color: #c9a227;
+  color: #ffe9a8;
+}
+.icon-btn-active {
+  background: #4a3f28;
+  border-color: #c9a227;
+  color: #ffe9a8;
+}
+.icon-btn-active:hover {
+  background: #5a4c30;
+}
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.drawing-select-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.drawing-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font-family: monospace;
+  font-size: 13px;
+  cursor: pointer;
+}
+.drawing-select:focus {
+  outline: none;
+  border-color: #6a6aaa;
+}
+.drawing-option-new {
+  color: #f0f0f5;
+  font-weight: 600;
+}
+.drawing-optgroup-single {
+  color: #89ddff;
+  background-color: #1a3040;
+  font-style: normal;
+  font-weight: 600;
+}
+.drawing-option-single {
+  color: #89ddff;
+  background-color: #0d0d1a;
+  font-weight: 400;
+}
+.drawing-optgroup-merged {
+  color: #ffcb6b;
+  background-color: #2a2418;
+  font-style: normal;
+  font-weight: 600;
+}
+.drawing-option-merged {
+  color: #ffcb6b;
+  background-color: #0d0d1a;
+  font-weight: 400;
+}
+.drawing-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 14;
+}
+.drawing-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  background: transparent;
+}
+.drawing-menu-toggle {
+  min-width: 2em;
+  padding: 4px 8px;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #d4c5a0;
+}
+.drawing-menu-toggle[aria-expanded="true"] {
+  background: #243050;
+  border-color: #6a6aaa;
+  color: #ffe66d;
+}
+.drawing-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 15;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #12122a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.drawing-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #d4c5a0;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.drawing-menu-item:hover {
+  background: #1a1a3e;
+  border-color: #3a3a5e;
+  color: #89ddff;
+}
+.drawing-menu-item-danger {
+  color: #f07178;
+}
+.drawing-menu-item-danger:hover {
+  background: #3a1a22;
+  border-color: #8a3a45;
+  color: #ffb4b8;
+}
+.add-drawing-modal {
+  width: min(380px, 100%);
+}
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.code-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.create-merged-btn {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: monospace;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  margin-right: 4px;
+  padding: 6px 12px;
+  background: #1a3040;
+  border-color: #4a9fc0;
+  color: #89ddff;
+  box-shadow: inset 0 0 0 1px rgba(137, 221, 255, 0.15);
+}
+.create-merged-btn:hover {
+  background: #243c50;
+  border-color: #6bc4e0;
+  color: #b8ecff;
+}
+.create-merged-btn:active {
+  background: #2a4860;
+  border-color: #89ddff;
+  color: #e0f7ff;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Stacked editors for a merged drawing. */
+.merge-panel .merge-editors {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: auto;
+}
+.merge-editor-pane {
+  flex: 1 1 0;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid #3a3a5e;
+}
+.merge-editor-pane.merge-editor-collapsed {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.merge-editor-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid #2a2a4a;
+  background: #16162c;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+/* Matches canvas selection highlight (#ffe66d). */
+.merge-editor-header-selected {
+  background: #2a2818;
+  box-shadow: inset 3px 0 0 #ffe66d;
+}
+.merge-editor-header-selected .merge-editor-label {
+  color: #ffe66d;
+}
+.merge-editor-header-selected:hover,
+.merge-editor-header-selected .merge-editor-label:hover {
+  background: #342f1c;
+}
+.merge-editor-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+.merge-editor-caret {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.12s ease;
+}
+.merge-editor-collapsed .merge-editor-caret {
+  transform: rotate(-90deg);
+}
+.merge-editor-name {
+  flex: 1;
+  min-width: 0;
+}
+.merge-editor-header:hover,
+.merge-editor-label:hover {
+  background: #1c1c36;
+}
+.merge-member-select,
+.merge-member-rename,
+.merge-member-duplicate,
+.merge-member-delete {
+  flex-shrink: 0;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.merge-member-select {
+  color: #89ddff;
+  border-color: #3a5a7a;
+  background: #182230;
+}
+.merge-member-select:hover {
+  background: #223040;
+  border-color: #89ddff;
+  color: #b8ecff;
+}
+.merge-member-rename {
+  color: #c3e88d;
+  border-color: #5a7a40;
+  background: #1e2818;
+}
+.merge-member-rename:hover {
+  background: #2a3820;
+  border-color: #c3e88d;
+  color: #d8f5a8;
+}
+.merge-member-duplicate {
+  color: #82aaff;
+  border-color: #3a5080;
+  background: #182030;
+}
+.merge-member-duplicate:hover {
+  background: #223050;
+  border-color: #82aaff;
+  color: #b8d0ff;
+}
+/* Amber — distinct from the library Delete button's red. */
+.merge-member-delete {
+  color: #ffcb6b;
+  border-color: #8a7040;
+  background: #2a2418;
+}
+.merge-member-delete:hover {
+  background: #3a3220;
+  border-color: #ffcb6b;
+  color: #ffe2a8;
+}
+.merge-editor-wrap {
+  flex: 1;
+  min-height: 0;
+}
+.merge-editor-collapsed .merge-editor-wrap {
+  display: none;
+}
+
+/* Centered merge-picker dialog. */
+.merge-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.merge-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 16, 0.72);
+}
+.merge-modal {
+  position: relative;
+  z-index: 1;
+  width: min(420px, 100%);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: #12122a;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: #d4c5a0;
+}
+.merge-modal-title {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: #e8d8b0;
+}
+.merge-modal-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b8a888;
+}
+.merge-modal-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #2a2a4a;
+  border-bottom: 1px solid #2a2a4a;
+}
+.merge-modal-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.merge-modal-slot-label {
+  font-size: 12px;
+  color: #b8a888;
+}
+.merge-modal-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.merge-modal-select {
+  flex: 1;
+  min-width: 0;
+  font-family: monospace;
+  font-size: 13px;
+  color: #e8d8b0;
+  background: #1a1a3e;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.merge-modal-select:focus {
+  outline: none;
+  border-color: #4a8aaa;
+}
+.merge-modal-remove {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #f07178;
+  border-color: #8a3a45;
+}
+.merge-modal-remove:hover {
+  background: #3a1a22;
+  border-color: #f07178;
+  color: #ffb4b8;
+}
+.merge-modal-add {
+  align-self: flex-start;
+  font-size: 12px;
+  color: #89ddff;
+  border-color: #4a8aaa;
+}
+.merge-modal-add:hover {
+  background: #1a3040;
+  border-color: #6bc4e0;
+}
+.merge-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.merge-modal-confirm {
+  background: #2a3a4a;
+  border-color: #4a8aaa;
+  color: #89ddff;
+}
+.merge-modal-confirm:hover {
+  background: #324858;
+}
+.merge-modal-confirm-disabled,
+.merge-modal-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Parse/eval error under the editor; hidden when the code runs cleanly. */
+.error-strip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-top: 1px solid #5a2a2a;
+  border-bottom: 1px solid #5a2a2a;
+  background: #2a1218;
+  color: #f07178;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 12em;
+  overflow: auto;
+}
+/* Per-pane strips sit under each stacked merge editor. */
+.merge-editor-pane .error-strip {
+  max-height: 6em;
+  border-bottom: none;
+}
+.merge-editor-collapsed .error-strip {
+  display: none;
+}
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Shift-select hint + drawing count at the top-left of merged canvases. */
+.canvas-top-left-info {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(280px, calc(100% - 120px));
+  pointer-events: none;
+  user-select: none;
+}
+.app.code-hidden .canvas-top-left-info {
+  top: 52px;
+}
+.canvas-multiselect-hint,
+.canvas-drawing-count {
+  padding: 6px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: rgba(18, 18, 42, 0.88);
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
+/* Undo / Redo at the top-right of the canvas pane. */
+.canvas-history-btns {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.canvas-history-btn {
+  min-width: 2.2em;
+  font-size: 16px;
+  line-height: 1;
+  background: rgba(18, 18, 42, 0.92);
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Covers the canvas while the draw code fails to run. */
+.canvas-error {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 10, 20, 0.72);
+  pointer-events: none;
+}
+.canvas-error-card {
+  max-width: min(420px, 100%);
+  padding: 16px 18px;
+  border: 1px solid #5a2a2a;
+  border-radius: 6px;
+  background: #1a1014;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.canvas-error-title {
+  margin-bottom: 6px;
+  color: #f07178;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.canvas-error-msg {
+  color: #e8c0c4;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Speed (and later shape) controls along the bottom of the canvas pane. */
+.canvas-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  background: linear-gradient(transparent, rgba(10, 10, 20, 0.92) 28%);
+}
+.playback-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.merge-attr-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  width: 100%;
+}
+.merge-attr-wrap {
+  position: relative;
+  z-index: 12;
+}
+.merge-hide-btn,
+.merge-tool-btn {
+  flex-shrink: 0;
+  font-size: 14px;
+  min-width: 2em;
+}
+/* Text action buttons share one size (overrides merge-tool-btn). */
+.merge-select-all-btn,
+.merge-delete-selected-btn {
+  min-width: auto;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: monospace;
+  letter-spacing: 0.02em;
+}
+.merge-select-all-btn {
+  margin-left: auto;
+}
+.merge-delete-selected-btn {
+  color: #f07178;
+  border-color: #8a3a45;
+  background: #3a1a22;
+}
+.merge-delete-selected-btn:hover {
+  background: #4a222c;
+  border-color: #f07178;
+  color: #ffb4b8;
+}
+.merge-hide-btn-active {
+  background: #3a1a22;
+  border-color: #8a3a45;
+  color: #f07178;
+}
+.merge-hide-btn-active:hover {
+  background: #4a222c;
+  border-color: #f07178;
+  color: #ffb4b8;
+}
+.merge-tool-btn-active {
+  background: #1a3040;
+  border-color: #4a9fc0;
+  color: #89ddff;
+}
+.merge-tool-btn-active:hover {
+  background: #243c50;
+  border-color: #6bc4e0;
+  color: #b8ecff;
+}
+.canvas-area-drag .canvas,
+.canvas.canvas-drag-enabled {
+  cursor: grab;
+}
+.canvas-area-resize .canvas,
+.canvas.canvas-resize-enabled {
+  cursor: nwse-resize;
+}
+.canvas-area-rotate .canvas,
+.canvas.canvas-rotate-enabled {
+  cursor: crosshair;
+}
+.canvas.canvas-dragging {
+  cursor: grabbing;
+}
+.canvas.canvas-resize-enabled.canvas-dragging {
+  cursor: nwse-resize;
+}
+.canvas.canvas-rotate-enabled.canvas-dragging {
+  cursor: crosshair;
+}
+.merge-attr-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: transparent;
+}
+.merge-attr-toggle {
+  position: relative;
+  z-index: 13;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: monospace;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  padding: 6px 12px;
+  background: #1a3040;
+  border-color: #4a9fc0;
+  color: #89ddff;
+  box-shadow: inset 0 0 0 1px rgba(137, 221, 255, 0.15);
+}
+.merge-attr-caret {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.merge-attr-toggle[aria-expanded="true"] .merge-attr-caret {
+  transform: translateY(0) rotate(180deg);
+}
+.merge-attr-toggle:hover {
+  background: #243c50;
+  border-color: #6bc4e0;
+  color: #b8ecff;
+}
+.merge-attr-toggle:active {
+  background: #2a4860;
+  border-color: #89ddff;
+  color: #e0f7ff;
+}
+.merge-attr-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 13;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #12122a;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.merge-attr-menu-hint {
+  padding: 4px 8px 6px;
+  color: #8a8ab0;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  text-transform: none;
+}
+.merge-attr-option-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border-radius: 4px;
+  cursor: grab;
+}
+.merge-attr-option-row:active {
+  cursor: grabbing;
+}
+.merge-attr-option-row-dragging {
+  opacity: 0.45;
+  background: #1a1a32;
+}
+.merge-attr-drag-handle {
+  flex-shrink: 0;
+  width: 1.2em;
+  color: #6a6a8a;
+  font-size: 11px;
+  letter-spacing: -0.12em;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+.merge-attr-option-row:hover .merge-attr-drag-handle {
+  color: #ffe66d;
+}
+.merge-attr-option {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #d4c5a0;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.merge-attr-option:hover,
+.merge-attr-option-active {
+  background: #1a1a3e;
+  border-color: #3a3a5e;
+  color: #89ddff;
+}
+.merge-attr-option-row .merge-hide-btn {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  font-size: 13px;
+  min-width: 1.9em;
+}
+.palette-menu-wrap {
+  position: relative;
+  z-index: 12;
+  margin-left: 4px;
+}
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: transparent;
+}
+.palette-toggle {
+  position: relative;
+  z-index: 13;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.palette-toggle-label {
+  line-height: 1;
+}
+.palette-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 13;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: #12122a;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #d4c5a0;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.palette-option:hover,
+.palette-option-active {
+  background: #1a1a3e;
+  border-color: #3a3a5e;
+}
+.palette-option-name {
+  flex: 1;
+}
+.palette-swatch-row {
+  display: inline-flex;
+  gap: 3px;
+}
+.palette-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.slider-pair {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.slider-pair .slider-row {
+  flex: 1;
+  min-width: 0;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+.progress-row .slider-label,
+.progress-time-label {
+  min-width: 7.5em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.slider-label {
+  flex: 0 0 auto;
+  min-width: 3.5em;
+  font-family: monospace;
+  letter-spacing: 0.04em;
+  color: #b8a888;
+}
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #89ddff;
+  cursor: pointer;
+}
+.progress-slider {
+  accent-color: #c9a227;
+}
+.slider-value-input {
+  flex: 0 0 4.5em;
+  width: 4.5em;
+  padding: 3px 4px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #12122a;
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  text-align: right;
+}
+.slider-value-input:focus {
+  outline: none;
+  border-color: #6a6aaa;
+}
+
